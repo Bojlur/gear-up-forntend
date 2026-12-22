@@ -2,6 +2,7 @@ export const keys = {
   me: ["me"] as const,
   gear: ["gear"] as const,
   gearList: (filters: object) => ["gear", "list", filters] as const,
+  gearItem: (id: string) => ["gear", "item", id] as const,
   reviews: (gearId: string) => ["reviews", gearId] as const,
   categories: ["categories"] as const,
   rentals: ["rentals"] as const,

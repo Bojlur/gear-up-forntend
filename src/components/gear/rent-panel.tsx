@@ -10,17 +10,11 @@ import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { useMounted } from "@/hooks/use-mounted";
 import { useSession } from "@/hooks/use-session";
 import { api } from "@/lib/api";
-import { firstRentableDay, formatRange, isDayString, money, plural, rentalDays } from "@/lib/format";
-import { ACTIVE_STATUSES } from "@/lib/order-status";
+import { formatRange, money, plural, rentalDays } from "@/lib/format";
 import { keys } from "@/lib/query-keys";
+import { bookedRanges, overlapsAny, usableRange } from "@/lib/rental";
 import type { Gear } from "@/lib/types";
 import { useRentalBag } from "@/store/rental-bag";
-
-/** Turns a suggested range (from the URL or the bag) into one that can still be booked. */
-function usable(from: string | null | undefined, to: string | null | undefined): DayRange | null {
-  if (!isDayString(from) || !isDayString(to) || from >= to || from < firstRentableDay()) return null;
-  return { from, to };
-}
 
 export function RentPanel({ gear }: { gear: Gear }) {
   const router = useRouter();
@@ -34,9 +28,7 @@ export function RentPanel({ gear }: { gear: Gear }) {
 
   // The customer's own active bookings of this item can't be booked over.
   const rentals = useQuery({ queryKey: keys.rentals, queryFn: api.rentals.mine, enabled: user?.role === "CUSTOMER" });
-  const blocked = (rentals.data ?? [])
-    .filter((order) => ACTIVE_STATUSES.includes(order.status) && order.items.some((item) => item.gearItemId === gear.id))
-    .map((order) => ({ from: order.startDate.slice(0, 10), to: order.endDate.slice(0, 10) }));
+  const blocked = bookedRanges(rentals.data, [gear.id]);
 
   if (!gear.isAvailable || gear.availableStock < 1) {
     return (
@@ -52,11 +44,11 @@ export function RentPanel({ gear }: { gear: Gear }) {
   }
 
   // Order of preference: picked here, passed from the gear list, already in the bag.
-  const suggested = mounted ? (usable(params.get("from"), params.get("to")) ?? usable(bag.range.from, bag.range.to)) : null;
+  const suggested = mounted ? (usableRange(params.get("from"), params.get("to")) ?? usableRange(bag.range.from, bag.range.to)) : null;
   const range = picked ?? suggested ?? {};
   const { from, to } = range;
   const days = from && to ? rentalDays(from, to) : 0;
-  const clash = !!from && !!to && blocked.some((booking) => from <= booking.to && to >= booking.from);
+  const clash = overlapsAny(range, blocked);
   const ready = days > 0 && !clash;
   const movesOthers =
     ready &&

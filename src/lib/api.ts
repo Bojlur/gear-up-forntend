@@ -88,6 +88,7 @@ export const api = {
   },
   gear: {
     list: (filters: GearFilters) => backendPage<Gear>(`/gear${toQuery(filters)}`),
+    byId: (id: string) => backend<Gear>(`/gear/${id}`),
     reviews: (id: string) => backend<GearReviews>(`/reviews/gear/${id}`),
   },
   categories: {
