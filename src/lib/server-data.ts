@@ -1,7 +1,8 @@
 import "server-only";
 import { cacheLife } from "next/cache";
+import { cache } from "react";
 import { toQuery, type GearFilters } from "./api";
-import { toApiError } from "./api-error";
+import { ApiError, toApiError } from "./api-error";
 import { callBackend, readJson } from "./auth/backend";
 import type { ApiEnvelope, Category, Gear, Paginated } from "./types";
 
@@ -21,6 +22,19 @@ export async function fetchGearPage(filters: GearFilters): Promise<Paginated<Gea
 export async function fetchCategories() {
   return (await fetchPublic<Category[]>("/categories")).data;
 }
+
+/**
+ * One listing, or null if it doesn't exist. React's `cache` shares the result
+ * between generateMetadata and the page, so each visit makes a single request.
+ */
+export const fetchGear = cache(async (id: string) => {
+  try {
+    return (await fetchPublic<Gear>(`/gear/${encodeURIComponent(id)}`)).data;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+});
 
 /** Home page data. It is the same for every visitor, so it is cached for a minute. */
 export async function getHomeData() {
