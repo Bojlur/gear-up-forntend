@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GearUp Frontend
 
-## Getting Started
+A rental shop for sports and outdoor gear. Customers book and pay for gear by the day, providers manage their inventory and orders, and admins look after the platform.
 
-First, run the development server:
+- **Backend API:** https://gear-up-theta.vercel.app ([source](https://github.com/Bojlur/gear-up))
+- **Which component calls which endpoint:** [API_INTEGRATION.md](./API_INTEGRATION.md)
+
+## Features
+
+| Role | What they can do |
+| --- | --- |
+| Everyone | Browse gear, search, filter by category, brand, price and stock, read reviews |
+| Customer | Pick dates, book several items in one order, pay with Stripe, cancel, review returned gear |
+| Provider | Add, edit, hide and delete gear, move orders from confirmed to picked up to returned |
+| Admin | See platform totals, search, suspend and activate users, view all gear and orders, manage categories |
+
+## Tech stack
+
+- Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4
+- TanStack Query for server data, with optimistic updates in the provider dashboard
+- Zustand for the rental bag, saved in the browser
+- React Hook Form and Zod for forms
+- Stripe Checkout for payments
+
+## Run it locally
+
+You need Node.js 24 and pnpm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env.local
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Needed | Purpose |
+| --- | --- | --- |
+| `BACKEND_URL` | Yes | Address of the backend API. Only the server reads it |
+| `NEXT_PUBLIC_SITE_URL` | No | Address of this site, used in page metadata |
+| `PROVIDER_*`, `ADMIN_*` | No | Accounts used by the demo data script |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+To fill the backend with demo gear:
 
-## Learn More
+```bash
+node --env-file=.env.local scripts/seed-demo.mjs
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Payments
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. The provider confirms the order.
+2. The customer presses **Pay with Stripe** and enters their card on Stripe's own page.
+3. Stripe sends them back to `/payment/success` or `/payment/cancel`.
+4. The success page asks the backend to verify the payment with Stripe. Only then is the order marked as paid.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The backend's `APP_URL` must be the address of this frontend, because it builds Stripe's return links from it. To test a payment locally, run the backend locally too, with `APP_URL` set to this site's local address.
 
-## Deploy on Vercel
+Test card: `4242 4242 4242 4242`, any future expiry date and any CVC.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## How login works
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The JWTs are kept in httpOnly cookies, so JavaScript in the browser can't read them. The browser calls `/api/backend/*` on this site, and the server adds the token and forwards the request to the backend. If the token has expired, it is refreshed once and the request is repeated.
+
+`src/proxy.ts` protects the dashboards by role. Next.js 16 renamed `middleware.ts` to `proxy.ts`; it does the same job.
+
+## Folder structure
+
+```text
+src/
+  app/          Pages, and the API routes that talk to the backend
+  components/   UI, grouped by feature
+  hooks/        Shared data hooks
+  lib/          API client, types, validation and formatting
+  store/        Rental bag
+  proxy.ts      Login and role checks
+```
+
+## Deploy
+
+1. Import the repository in Vercel and set `BACKEND_URL`.
+2. In the backend project, set `APP_URL` to the new frontend address, without a slash at the end, and redeploy it.
