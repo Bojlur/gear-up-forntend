@@ -1,8 +1,10 @@
 "use client";
 
 import { DayPicker, type Matcher } from "react-day-picker";
+import { useMounted } from "@/hooks/use-mounted";
 import { firstRentableDay, fromDayString, toDayString } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "./feedback";
 
 export interface DayRange {
   from?: string;
@@ -21,6 +23,11 @@ export function DateRangePicker({
   blocked?: { from: string; to: string }[];
   disabled?: boolean;
 }) {
+  // "Today" depends on the visitor's time zone, which the server doesn't know,
+  // so the calendar is only drawn in the browser.
+  const mounted = useMounted();
+  if (!mounted) return <Skeleton className="h-80 w-full" />;
+
   const first = fromDayString(firstRentableDay());
   const unavailable: Matcher[] = [
     { before: first },
