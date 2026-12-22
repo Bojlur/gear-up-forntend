@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { DayRange } from "@/components/ui/date-range-picker";
@@ -61,3 +62,12 @@ export const useRentalBag = create<RentalBag>()(
     { name: "gearup-bag", skipHydration: true },
   ),
 );
+
+/** False until the saved bag has been read, so pages don't flash "empty". */
+export function useBagReady() {
+  return useSyncExternalStore(
+    (notify) => useRentalBag.persist.onFinishHydration(notify),
+    () => useRentalBag.persist.hasHydrated(),
+    () => false,
+  );
+}
