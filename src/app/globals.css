@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --canvas: #f5f7f4;
+  --surface: #ffffff;
+  --sunken: #eaeee9;
+  --ink: #15201a;
+  --muted: #56635b;
+  --line: #d9dfd8;
+  --control: #87938b;
+  --pine: #1d5a40;
+  --pine-strong: #143f2d;
+  --on-pine: #ffffff;
+  --blaze: #bf430b;
+  --blaze-strong: #9d3708;
+  --on-blaze: #ffffff;
+  --danger: #b3261e;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0e1411;
+  --surface: #161e1a;
+  --sunken: #1f2924;
+  --ink: #e9efeb;
+  --muted: #9daba3;
+  --line: #2a352f;
+  --control: #66746c;
+  --pine: #7fcba5;
+  --pine-strong: #a1dcbf;
+  --on-pine: #0c1f16;
+  --blaze: #ff9452;
+  --blaze-strong: #ffad7a;
+  --on-blaze: #2a1002;
+  --danger: #ff8a80;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-pine: var(--pine);
+  --color-pine-strong: var(--pine-strong);
+  --color-on-pine: var(--on-pine);
+  --color-blaze: var(--blaze);
+  --color-blaze-strong: var(--blaze-strong);
+  --color-on-blaze: var(--on-blaze);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  h1,
+  h2 {
+    font-stretch: 116%;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--pine);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(8 14 11 / 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,3 @@
+import "server-only";
+
+export const BACKEND_URL = (process.env.BACKEND_URL ?? "https://gear-up-theta.vercel.app").replace(/\/+$/, "");

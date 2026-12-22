@@ -1,0 +1,15 @@
+export const keys = {
+  me: ["me"] as const,
+  gear: ["gear"] as const,
+  gearList: (filters: object) => ["gear", "list", filters] as const,
+  reviews: (gearId: string) => ["reviews", gearId] as const,
+  categories: ["categories"] as const,
+  rentals: ["rentals"] as const,
+  rental: (id: string) => ["rentals", id] as const,
+  payments: ["payments"] as const,
+  confirmation: (sessionId: string) => ["payment-confirmation", sessionId] as const,
+  providerGear: ["provider", "gear"] as const,
+  providerOrders: ["provider", "orders"] as const,
+  admin: ["admin"] as const,
+  adminList: (list: string, query: object) => ["admin", list, query] as const,
+};
