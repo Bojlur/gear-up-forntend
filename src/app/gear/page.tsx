@@ -1,5 +1,6 @@
 import { HydrationBoundary, QueryClient, dehydrate } from "@tanstack/react-query";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { GearBrowser, GearGridSkeleton } from "@/components/gear/gear-browser";
 import { parseGearSearch, toApiFilters } from "@/lib/gear-filters";
@@ -33,6 +34,8 @@ export default function GearPage({ searchParams }: PageProps<"/gear">) {
  * A failed prefetch is skipped, and the browser retries and shows the error.
  */
 async function PrefetchedBrowser({ searchParams }: { searchParams: SearchParams }) {
+  // TanStack Query stamps results with Date.now(), which is only allowed at request time.
+  await connection();
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(await searchParams)) {
     if (typeof value === "string") params.set(key, value);
