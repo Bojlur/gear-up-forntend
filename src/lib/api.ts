@@ -84,7 +84,6 @@ export const api = {
       request<User>("/api/auth/register", "POST", body).then((envelope) => envelope.data),
     logout: () => request<null>("/api/auth/logout", "POST"),
     me: () => backend<User | null>("/auth/me"),
-    updateProfile: (body: { name: string; phone: string; address: string }) => backend<User>("/users/me", "PATCH", body),
   },
   gear: {
     list: (filters: GearFilters) => backendPage<Gear>(`/gear${toQuery(filters)}`),
