@@ -43,6 +43,13 @@ async function handle(request: NextRequest, ctx: RouteContext<"/api/backend/[...
     }
   }
 
+  // Every role may read its own profile, so a 403 there means the account was
+  // suspended. End the session, or proxy.ts would keep treating it as logged in.
+  if (response.status === 403 && path[0] === "auth") {
+    jar.delete(ACCESS_COOKIE);
+    jar.delete(REFRESH_COOKIE);
+  }
+
   return Response.json(await readJson(response), { status: response.status });
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { ApiError } from "@/lib/api-error";
 import { keys } from "@/lib/query-keys";
@@ -15,7 +16,12 @@ export function useSession() {
       try {
         return await api.auth.me();
       } catch (error) {
-        if (error instanceof ApiError && (error.status === 401 || error.status === 403)) return null;
+        if (error instanceof ApiError && error.status === 401) return null;
+        if (error instanceof ApiError && error.status === 403) {
+          // The account was suspended while logged in.
+          toast.error(error.message, { id: "suspended", duration: 10_000 });
+          return null;
+        }
         throw error;
       }
     },
