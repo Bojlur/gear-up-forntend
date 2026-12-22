@@ -9,8 +9,12 @@ import "./globals.css";
 // The width axis lets headings use a wider cut of the same typeface.
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
 
+// Vercel sets VERCEL_PROJECT_PRODUCTION_URL by itself, so a deploy needs no setup for this.
+const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const siteUrl = productionHost ? `https://${productionHost}` : (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000");
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrl),
   title: { default: "GearUp | Rent sports and outdoor gear", template: "%s | GearUp" },
   description: "Rent tents, bikes and outdoor gear by the day from local providers.",
 };
