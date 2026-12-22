@@ -2,6 +2,7 @@
 
 A rental shop for sports and outdoor gear. Customers book and pay for gear by the day, providers manage their inventory and orders, and admins look after the platform.
 
+- **Live site:** https://gear-up-forntend.vercel.app
 - **Backend API:** https://gear-up-theta.vercel.app ([source](https://github.com/Bojlur/gear-up))
 - **Which component calls which endpoint:** [API_INTEGRATION.md](./API_INTEGRATION.md)
 
