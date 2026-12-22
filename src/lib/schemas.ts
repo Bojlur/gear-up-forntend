@@ -22,5 +22,11 @@ export const registerSchema = z
     path: ["confirmPassword"],
   });
 
+export const reviewSchema = z.object({
+  // Radio inputs give strings, or null when nothing is chosen.
+  rating: z.coerce.number().int().min(1, "Choose a rating from 1 to 5 stars").max(5),
+  comment: z.string().trim().max(1000, "Keep it under 1000 characters"),
+});
+
 export type LoginValues = z.infer<typeof loginSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;
