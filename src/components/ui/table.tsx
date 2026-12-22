@@ -14,7 +14,7 @@ export function Table({ columns, label, children }: { columns: string[]; label: 
           ))}
         </tr>
       </thead>
-      <tbody className="flex flex-col gap-4 lg:table-row-group lg:divide-y lg:divide-line">{children}</tbody>
+      <tbody className="flex flex-col gap-4 lg:table-row-group">{children}</tbody>
     </table>
   );
 }
@@ -22,7 +22,7 @@ export function Table({ columns, label, children }: { columns: string[]; label: 
 export function Row({ className, ...props }: ComponentProps<"tr">) {
   return (
     <tr
-      className={cn("flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 lg:table-row lg:border-0 lg:p-0", className)}
+      className={cn("flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 lg:table-row lg:rounded-none lg:border-0 lg:border-b lg:p-0 lg:last:border-b-0", className)}
       {...props}
     />
   );
