@@ -28,6 +28,11 @@ export const reviewSchema = z.object({
   comment: z.string().trim().max(1000, "Keep it under 1000 characters"),
 });
 
+export const categorySchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(255, "Name is too long"),
+  description: z.string().trim(),
+});
+
 export const gearSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(255, "Name is too long"),
   description: z.string().trim().min(10, "Description must be at least 10 characters"),
@@ -69,3 +74,4 @@ export type LoginValues = z.infer<typeof loginSchema>;
 export type RegisterValues = z.infer<typeof registerSchema>;
 export type GearFormInput = z.input<typeof gearSchema>;
 export type GearFormValues = z.output<typeof gearSchema>;
+export type CategoryValues = z.infer<typeof categorySchema>;
